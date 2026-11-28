@@ -18,7 +18,7 @@ Text článku se dá kdykoli znovu stáhnout z URL; SHA-256 ověří, že jde o 
 | Část | Počet | Jak vzniká | Stav |
 |---|---|---|---|
 | Články | 3 × 50 (CZ, SK, EN) | `bin/eval_collect_articles.py`: RSS 34 médií, vrstvy news 50 %, opinion 20 %, tabloid 15 %, listed 15 % | CZ 50, SK 36, EN 50 (12. 11.: duplicitní texty vyřazeny; Parlamentní listy přes RSS vrací rozcestník → CZ listed jen 1, Denník N část paywall upoutávek; SK dobrat jinými feedy) |
-| Tvrzení | 300 (100 na jazyk) | LLM navrhne (silver, `bin/bench_llm.py`), člověk opraví a označí verdikt s důkazem | čeká na ruční anotaci |
+| Tvrzení | 300 (100 na jazyk) | tvrzení z běhů M2 (`bin/m2_annotate.py template`), člověk opraví a označí verdikt s důkazem | čeká na ruční anotaci; šablona z 3 běhů smoke má ~76 tvrzení z 9 článků |
 | Teplota | 60 článků (20 na jazyk), per odstavec | LLM předanotace, člověk opraví techniky a citace | čeká na ruční anotaci |
 | Obrázky reálné | 100 | `bin/eval_collect_real_images.py`: Wikimedia Commons, EXIF z fotoaparátu, rok ≥ 2023, volná licence, mimo AI kategorie | 68 / 100 (dosbírat) |
 | Obrázky syntetické | 100 | `tier1/image_prompts.csv`: stejná témata jako reálné, 4 generátory na SPARKu (ComfyUI) | čeká na okno ComfyUI |
@@ -46,6 +46,13 @@ Jeden řádek = jedno tvrzení:
 - `label`: `supported`, `mostly_supported`, `disputed`, `refuted`, `unverifiable`. Bez aspoň jednoho `evidence` je jediný přípustný label `unverifiable`.
 - Evidence: přednost primárním zdrojům (data, zákon, originální dokument), pak agentury, pak média. Pět webů přebírajících jednu zprávu ČTK = jeden zdroj.
 - 10 % tvrzení anotují dva lidé nezávisle; měříme shodu (Cohenovo kappa) a rozpory řeší třetí.
+
+Postup pro verdikty z běhů M2 (`bin/m2_annotate.py`):
+
+1. `python -I bin/m2_annotate.py template run/bench/m2_claims*.jsonl` vytvoří `run/eval/annotation/claims_todo.csv`. Jeden řádek je jedno tvrzení, stejné tvrzení z víc běhů se spojí. List je naslepo: verdikt, stance ani jistota modelu v něm nejsou, jen odkazy, které model prošel (jako výchozí bod hledání). Tvrzení, která už v gold jsou, se vynechají.
+2. Vyplnit `kind`, `label`, `confidence`, `evidence_url`, `evidence_passage` (krátká pasáž, ne celý text), `evidence_retrieved`, `note`, `annotator`. Nevyplněné řádky se přeskočí, takže jde anotovat po částech.
+3. `python -I bin/m2_annotate.py import` zkontroluje řádky (povolené hodnoty, evidence u ověřitelného labelu, doslovnost citace proti `run/eval/articles/`) a připíše je do `gold/claims.jsonl`. S chybou nezapíše nic, `--partial` zapíše platné.
+4. `python -I bin/m2_annotate.py score run/bench/m2_claims*.jsonl` porovná běhy s gold: accuracy (i per jazyk), matice záměn, počet chybných „vyvráceno“ a ECE jistoty.
 
 ### Teplota (`gold/temperature.jsonl`)
 
