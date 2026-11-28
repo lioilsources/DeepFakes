@@ -2,9 +2,11 @@
 
   template  run/bench/m2_claims*.jsonl -> run/eval/annotation/claims_todo.csv
             One row per claim (claims from several runs are merged by article
-            and overlapping quote). Blind: the model's label, stance and
-            confidence are NOT in the sheet, only the source URLs the model
-            looked at (as a starting point). Claims already in gold are skipped.
+            and overlapping quote). Blind: the model's label, stance,
+            confidence and evidence are NOT in the sheet. Claims already in
+            gold are skipped. --with-sources adds the model's evidence URLs,
+            but that leaks the verdict (no URL = model found nothing), so it
+            is off by default and not for gold annotation.
   import    filled CSV -> eval/tier1/gold/claims.jsonl (append, validated)
   score     gold vs one or more model runs: accuracy, confusion, false
             "refuted", calibration (ECE), agreement between runs
@@ -34,7 +36,7 @@ KINDS = ["fact", "opinion", "prediction"]
 CONFIDENCE = ["high", "medium", "low"]
 # Columns the annotator fills in; everything before them is context.
 FILL = ["kind", "label", "confidence", "evidence_url", "evidence_passage", "evidence_retrieved", "note", "annotator"]
-CONTEXT = ["key", "article", "lang", "article_url", "claim", "quote", "model_kind", "seen_in_runs", "model_sources"]
+CONTEXT = ["key", "article", "lang", "article_url", "claim", "quote", "model_kind", "seen_in_runs"]
 
 
 def load_runs(paths: list[Path]) -> list[list[dict]]:
@@ -100,13 +102,15 @@ def cmd_template(args: argparse.Namespace) -> int:
                     urls.append(e["url"])
         rows.append({"article": g["article"], "lang": g["lang"], "article_url": meta.get(g["article"], {}).get("url", ""),
                      "claim": g["claim"], "quote": g["quote"], "model_kind": g["kind"],
-                     "seen_in_runs": f"{len(g['runs'])}/{len(runs)}", "model_sources": " | ".join(urls)})
+                     "seen_in_runs": f"{len(g['runs'])}/{len(runs)}"})
+        if args.with_sources:
+            rows[-1]["model_sources"] = " | ".join(urls)
     rows.sort(key=lambda r: (r["lang"], r["article"]))
     for i, r in enumerate(rows, 1):
         r["key"] = f"{r['article']}#{i}"
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=CONTEXT + FILL)
+        w = csv.DictWriter(f, fieldnames=CONTEXT + (["model_sources"] if args.with_sources else []) + FILL)
         w.writeheader()
         w.writerows(rows)
     print(f"{len(rows)} claims to annotate -> {args.out}", file=sys.stderr)
@@ -232,6 +236,7 @@ def main() -> int:
     t = sub.add_parser("template")
     t.add_argument("runs", nargs="+", type=Path, help="run/bench/m2_claims*.jsonl")
     t.add_argument("--out", type=Path, default=SHEET)
+    t.add_argument("--with-sources", action="store_true", help="add model evidence URLs (leaks the verdict)")
     i = sub.add_parser("import")
     i.add_argument("sheet", nargs="?", type=Path, default=SHEET)
     i.add_argument("--partial", action="store_true", help="import valid rows even if some are invalid")

@@ -49,7 +49,7 @@ Jeden řádek = jedno tvrzení:
 
 Postup pro verdikty z běhů M2 (`bin/m2_annotate.py`):
 
-1. `python -I bin/m2_annotate.py template run/bench/m2_claims*.jsonl` vytvoří `run/eval/annotation/claims_todo.csv`. Jeden řádek je jedno tvrzení, stejné tvrzení z víc běhů se spojí. List je naslepo: verdikt, stance ani jistota modelu v něm nejsou, jen odkazy, které model prošel (jako výchozí bod hledání). Tvrzení, která už v gold jsou, se vynechají.
+1. `python -I bin/m2_annotate.py template run/bench/m2_claims*.jsonl` vytvoří `run/eval/annotation/claims_todo.csv`. Jeden řádek je jedno tvrzení, stejné tvrzení z víc běhů se spojí. List je naslepo: verdikt, stance, jistota ani důkazy modelu v něm nejsou. Odkazy z evidence modelu přidá jen `--with-sources`, ale prozrazují verdikt (prázdný sloupec znamená, že model nic nenašel), takže se pro gold nepoužívají. Tvrzení, která už v gold jsou, se vynechají.
 2. Vyplnit `kind`, `label`, `confidence`, `evidence_url`, `evidence_passage` (krátká pasáž, ne celý text), `evidence_retrieved`, `note`, `annotator`. Nevyplněné řádky se přeskočí, takže jde anotovat po částech.
 3. `python -I bin/m2_annotate.py import` zkontroluje řádky (povolené hodnoty, evidence u ověřitelného labelu, doslovnost citace proti `run/eval/articles/`) a připíše je do `gold/claims.jsonl`. S chybou nezapíše nic, `--partial` zapíše platné.
 4. `python -I bin/m2_annotate.py score run/bench/m2_claims*.jsonl` porovná běhy s gold: accuracy (i per jazyk), matice záměn, počet chybných „vyvráceno“ a ECE jistoty.
