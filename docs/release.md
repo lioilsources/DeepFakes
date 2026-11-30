@@ -14,6 +14,8 @@ Pipeline je z Distribution (`align-project.sh`, golden `Distribution/workflows/`
 
 `ci.yml` má navíc job `api` (Go vet + test pro `api/`). Při dalším `align-project.sh` ho zkontroluj, skript ho přepíše.
 
+`release-ios.yml` běží na runneru `xcode-27` (iOS 27 SDK kvůli ITMS-90725), golden má `macos-26`. `align-project.sh` runner vrací na `macos-26`, po něm ho vrať zpět.
+
 ## Jednou ručně (účty)
 
 Postup a pasti: `Distribution/SKILL.md`. Pro Pravdoměr:
@@ -25,7 +27,8 @@ Postup a pasti: `Distribution/SKILL.md`. Pro Pravdoměr:
    - Support URL: `https://lioilsources.github.io/DeepFakes/support.html`
    - Marketing URL: `https://olin.now/pravdomer`
 4. **Firebase** → Android app `com.ol1n.pravdomer` → `google-services.json` do `Distribution/Android/Pravdomer/` (`Distribution/SKILL.md` krok 3).
-5. **Secrets:** `cd Distribution && ./scripts/setup-gh-secrets.sh --repo lioilsources/DeepFakes` + ruční opravy z `Distribution/CLAUDE.md`.
+5. **Secrets:** `cd Distribution && ./scripts/setup-gh-secrets.sh --repo lioilsources/DeepFakes --app Pravdomer` + ruční opravy z `Distribution/CLAUDE.md`. Bez `--app` by skript hledal složky `DeepFakes`.
+6. **TestFlight:** v App Store Connect interní skupina testerů s přístupem ke všem buildům, jinak pozvánka nikomu nepřijde. `release-ios.yml` na to po uploadu jen upozorní.
 
 ## Server pro release buildy
 
