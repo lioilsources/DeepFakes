@@ -44,6 +44,7 @@ Bez `DATABASE_URL` běží s pamětí (data se ztratí restartem). LLM na SPARKu
 | `CLAIMS` | `on` | `off` vypne ověřování tvrzení |
 | `CLAIMS_CONFIG` | vestavěný | cesta k vlastnímu `claims.json` (limity, váhy zdrojů, prahy verdiktu) |
 | `BRAVE_API_KEY`, `BRAVE_DAILY_LIMIT` | –, 150 | Brave Search; prázdný klíč = vypnuto. 150/den (~12 dotazů na článek) přesahuje měsíční kredit zdarma, nad ním se platí |
+| `BRAVE_STATE_FILE` | – | soubor s denním počtem dotazů, aby limit platil i po restartu; prázdný = jen v paměti. Compose ho ukládá do svazku `pravdomer-state`. Poškozený soubor zastaví start, nezapisovatelný vypne Brave |
 | `GOOGLE_FACTCHECK_API_KEY` | – | Google Fact Check Tools; prázdný = vypnuto |
 | `WIKIPEDIA` | `on` | hledání ve Wikipedii (bez klíče) |
 

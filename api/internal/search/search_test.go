@@ -5,6 +5,8 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -80,6 +82,51 @@ func TestBudget(t *testing.T) {
 	now = now.Add(2 * time.Hour)
 	if _, err := b.Search(ctx, Query{}); err != nil || f.n != 3 {
 		t.Fatalf("new day: err=%v n=%d", err, f.n)
+	}
+}
+
+func TestBudgetSurvivesRestart(t *testing.T) {
+	now := time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC)
+	file := filepath.Join(t.TempDir(), "state", "brave.json")
+	f := &fake{}
+	start := func() *Budget {
+		b := &Budget{Provider: f, PerDay: 2, StateFile: file, Now: func() time.Time { return now }}
+		if err := b.Load(); err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	ctx := context.Background()
+	for i := 0; i < 2; i++ {
+		if _, err := start().Search(ctx, Query{}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b := start()
+	if _, err := b.Search(ctx, Query{}); !errors.Is(err, ErrBudget) || b.Used() != 2 || f.n != 2 {
+		t.Fatalf("after restart: err=%v used=%d n=%d", err, b.Used(), f.n)
+	}
+	now = now.Add(24 * time.Hour)
+	b = start()
+	if _, err := b.Search(ctx, Query{}); err != nil || b.Used() != 1 {
+		t.Fatalf("new day: err=%v used=%d", err, b.Used())
+	}
+}
+
+func TestBudgetBrokenState(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "brave.json")
+	if err := os.WriteFile(file, []byte("{"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := (&Budget{StateFile: file}).Load(); err == nil {
+		t.Fatal("want error for a broken state file")
+	}
+	// Unwritable state: the query must not go out uncounted.
+	f := &fake{}
+	b := &Budget{Provider: f, PerDay: 2, StateFile: filepath.Join(file, "x.json"), Now: func() time.Time { return time.Unix(0, 0) }}
+	if _, err := b.Search(context.Background(), Query{}); err == nil || f.n != 0 {
+		t.Fatalf("err=%v n=%d", err, f.n)
 	}
 }
 
