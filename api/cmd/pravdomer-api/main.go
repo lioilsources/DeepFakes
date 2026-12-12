@@ -175,8 +175,13 @@ func newChecker(log *slog.Logger, client *llm.Client, model, ua string) (*claims
 	}
 	if k := os.Getenv("BRAVE_API_KEY"); k != "" {
 		// Brave bills per query; the daily cap keeps the monthly free credit.
-		c.Providers = append(c.Providers, &search.Budget{Provider: &search.Brave{APIKey: k, HTTP: hc},
-			PerDay: envInt("BRAVE_DAILY_LIMIT", 150), Now: time.Now})
+		b := &search.Budget{Provider: &search.Brave{APIKey: k, HTTP: hc},
+			PerDay: envInt("BRAVE_DAILY_LIMIT", 150), StateFile: os.Getenv("BRAVE_STATE_FILE"), Now: time.Now}
+		if err := b.Load(); err != nil {
+			return nil, err
+		}
+		log.Info("brave budget", "per_day", b.PerDay, "used_today", b.Used(), "persisted", b.StateFile != "")
+		c.Providers = append(c.Providers, b)
 	}
 	if env("WIKIPEDIA", "on") != "off" {
 		c.Providers = append(c.Providers, &search.Wikipedia{UserAgent: ua, HTTP: hc})

@@ -28,12 +28,16 @@ services:
       LLM_MODEL: ${LLM_MODEL:-deepfake-llm}
       BRAVE_API_KEY: ${BRAVE_API_KEY:-}
       BRAVE_DAILY_LIMIT: ${BRAVE_DAILY_LIMIT:-150}
+      BRAVE_STATE_FILE: /state/brave_budget.json
       GOOGLE_FACTCHECK_API_KEY: ${GOOGLE_FACTCHECK_API_KEY:-}
       LISTEN_ADDR: ":8096"
+    volumes:
+      - pravdomer-state:/state
     networks: [default, tunnel]
 
 volumes:
   pravdomer-db:
+  pravdomer-state:
 
 networks:
   tunnel:
