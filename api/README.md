@@ -43,7 +43,7 @@ Bez `DATABASE_URL` běží s pamětí (data se ztratí restartem). LLM na SPARKu
 | `BOT_USER_AGENT` | DeepFakeBot | i pro Wikipedii a stahování zdrojů |
 | `CLAIMS` | `on` | `off` vypne ověřování tvrzení |
 | `CLAIMS_CONFIG` | vestavěný | cesta k vlastnímu `claims.json` (limity, váhy zdrojů, prahy verdiktu) |
-| `BRAVE_API_KEY`, `BRAVE_DAILY_LIMIT` | –, 30 | Brave Search; prázdný klíč = vypnuto. 30/den ≈ měsíční kredit zdarma |
+| `BRAVE_API_KEY`, `BRAVE_DAILY_LIMIT` | –, 150 | Brave Search; prázdný klíč = vypnuto. 150/den (~12 dotazů na článek) přesahuje měsíční kredit zdarma, nad ním se platí |
 | `GOOGLE_FACTCHECK_API_KEY` | – | Google Fact Check Tools; prázdný = vypnuto |
 | `WIKIPEDIA` | `on` | hledání ve Wikipedii (bez klíče) |
 

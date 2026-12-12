@@ -27,7 +27,7 @@ services:
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-deepfake-llm}
       BRAVE_API_KEY: ${BRAVE_API_KEY:-}
-      BRAVE_DAILY_LIMIT: ${BRAVE_DAILY_LIMIT:-30}
+      BRAVE_DAILY_LIMIT: ${BRAVE_DAILY_LIMIT:-150}
       GOOGLE_FACTCHECK_API_KEY: ${GOOGLE_FACTCHECK_API_KEY:-}
       LISTEN_ADDR: ":8096"
     networks: [default, tunnel]
