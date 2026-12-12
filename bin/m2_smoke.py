@@ -106,15 +106,24 @@ def main() -> int:
     ap.add_argument("--per-lang", type=int, default=3)
     ap.add_argument("--concurrency", type=int, default=2)
     ap.add_argument("--seed", type=int, default=1120)
+    ap.add_argument("--ids", default="", help="comma-separated article ids; overrides --per-lang sampling")
     args = ap.parse_args()
 
     with (ROOT / "eval/tier1/articles.csv").open() as f:
         rows = list(csv.DictReader(f))
-    rng = random.Random(args.seed)
     picked = []
-    for lang in ["cs", "sk", "en"]:
-        lr = [r for r in rows if r["lang"] == lang]
-        picked += rng.sample(lr, min(args.per_lang, len(lr)))
+    if args.ids:
+        by_id = {r["id"]: r for r in rows}
+        missing = [i for i in args.ids.split(",") if i not in by_id]
+        if missing:
+            print(f"unknown article ids: {missing}", file=sys.stderr)
+            return 2
+        picked = [by_id[i] for i in args.ids.split(",")]
+    else:
+        rng = random.Random(args.seed)
+        for lang in ["cs", "sk", "en"]:
+            lr = [r for r in rows if r["lang"] == lang]
+            picked += rng.sample(lr, min(args.per_lang, len(lr)))
     device = str(uuid.uuid4())
 
     def one(r: dict) -> tuple[dict, list[dict]]:
