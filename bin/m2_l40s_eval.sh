@@ -4,16 +4,17 @@
 # the M2 smoke SMOKE_RUNS times (default 1; runs >1 keep their outputs as
 # m2_*_rN.*), then closes the window (DF_DONE). Logs in run/bench/.
 # SMOKE_ARGS overrides the article choice, e.g. SMOKE_ARGS="--ids cs-001,en-013".
+# JOB_JSON points at another qctl job file (default bin/l40s/job.json).
 # SKIP_STANCE=1 skips the CsFEVER stance eval.
 set -u
 cd "$(dirname "$0")/.."
 R=/srv/work/deepfake
-JOB=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["name"])' bin/l40s/job.json)
+JOB=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["name"])' "${JOB_JSON:-bin/l40s/job.json}")
 RUNS=${SMOKE_RUNS:-1}
 # A stale DF_READY can outlive an earlier window, so also require our job to
 # be running and vLLM to answer.
 until ssh tcloud "~/bin/qctl ls | grep -q '^running  *$JOB ' && test -e $R/DF_READY && curl -sf -m 5 127.0.0.1:8005/v1/models >/dev/null"; do
-  ssh tcloud "~/bin/qctl ls" 2>/dev/null | grep -q "failed .*$JOB " && { echo "window job failed"; exit 1; }
+  ssh tcloud "~/bin/qctl ls" 2>/dev/null | grep -Eq "^(failed|done) +$JOB " && { echo "window job ended before the eval"; exit 1; }
   sleep 60
 done
 echo "window ready $(date)"
