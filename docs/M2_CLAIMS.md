@@ -51,7 +51,7 @@ Ověřování běží souběžně s teplotou. Appka dostává tvrzení i verdikt
 
 ## Náklady a limity
 
-- **Brave:** jeden dotaz na každou kombinaci dotazu a poskytovatele, tj. až 3 na tvrzení a 18 na článek. `BRAVE_DAILY_LIMIT` (výchozí 150, od 11. 12. 2026; dřív 30 = měsíční kredit zdarma, ten nestačil ani na 9 článků) omezuje denní útratu. Po vyčerpání pokračuje jen Wikipedie a Fact Check.
+- **Brave:** jeden dotaz na každou kombinaci dotazu a poskytovatele, tj. až 3 na tvrzení a 18 na článek. `BRAVE_DAILY_LIMIT` (výchozí 150, od 11. 12. 2026; dřív 30 = měsíční kredit zdarma, ten nestačil ani na 9 článků) omezuje denní útratu (den v UTC). S `BRAVE_STATE_FILE` platí i přes restart API; smoke ho ukládá do `run/brave_budget.json`. Po vyčerpání pokračuje jen Wikipedie a Fact Check.
 - **Wikipedie:** bez klíče, s UA podle pravidel Wikimedia.
 - **LLM:** jedno volání na blok extrakce, jedno na každé ověřované tvrzení a jedno na každé `refutes`.
 

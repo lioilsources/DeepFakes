@@ -8,7 +8,10 @@ set -a; . ./.env; set +a
 # Override the gateway, e.g. the L40S sandbox: M2_LLM_BASE_URL=… M2_LLM_MODEL=…
 LLM_BASE_URL=${M2_LLM_BASE_URL:-$LLM_BASE_URL}
 LLM_MODEL=${M2_LLM_MODEL:-${LLM_MODEL:-openclaw-default}}
-export LLM_BASE_URL LLM_MODEL
+# The daily Brave count is shared by all local smoke runs of the (UTC) day.
+BRAVE_STATE_FILE=${BRAVE_STATE_FILE:-run/brave_budget.json}
+BRAVE_DAILY_LIMIT=${M2_BRAVE_DAILY_LIMIT:-${BRAVE_DAILY_LIMIT:-150}}
+export LLM_BASE_URL LLM_MODEL BRAVE_STATE_FILE BRAVE_DAILY_LIMIT
 mkdir -p run/bench
 (cd api && go build -o ../run/pravdomer-api ./cmd/pravdomer-api)
 PORT=${M2_PORT:-18097}
