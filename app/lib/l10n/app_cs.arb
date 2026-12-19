@@ -136,5 +136,8 @@
   "sourceUnknown": "Neznámý zdroj",
   "kindFact": "Fakt",
   "kindOpinion": "Názor",
-  "kindPrediction": "Předpověď"
+  "kindPrediction": "Předpověď",
+  "settingsTitle": "Nastavení",
+  "settingsRateApp": "Ohodnotit appku",
+  "settingsRateAppHint": "Otevře stránku Pravdoměru v obchodě."
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../api/analysis_state.dart';
 import '../api/models.dart';
 import '../l10n/app_localizations.dart';
+import '../review/review.dart';
 import '../widgets/claims_section.dart';
 import '../widgets/emotion_bars.dart';
 import '../widgets/highlight_spans.dart';
@@ -16,13 +17,21 @@ import '../widgets/temperature_gauge.dart';
 
 /// Live result of one analysis, built from the SSE event stream.
 class ResultScreen extends StatefulWidget {
-  const ResultScreen({super.key, required this.connect, this.sourceUrl});
+  const ResultScreen({
+    super.key,
+    required this.connect,
+    this.sourceUrl,
+    this.review = const ReviewHooks(),
+  });
 
   /// Opens the event stream; called again on "try again".
   final Stream<AnalysisEvent> Function() connect;
 
   /// URL the user submitted, shown until the document arrives.
   final String? sourceUrl;
+
+  /// Told once when the analysis finishes or fails (review prompt).
+  final ReviewHooks review;
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
@@ -33,6 +42,7 @@ class _ResultScreenState extends State<ResultScreen> {
   StreamSubscription<AnalysisEvent>? _sub;
   String? _selectedClaimId;
   final _paragraphKeys = <int, GlobalKey>{};
+  bool _reported = false;
 
   GlobalKey _keyFor(int p) => _paragraphKeys.putIfAbsent(p, GlobalKey.new);
 
@@ -60,11 +70,28 @@ class _ResultScreenState extends State<ResultScreen> {
   void _subscribe() {
     _sub?.cancel();
     _sub = widget.connect().listen(
-      (e) => setState(() => _state = _state.apply(e)),
-      onError: (Object _) => setState(
-        () => _state = _state.apply(const ErrorEvent('connection_lost')),
-      ),
+      (e) => _apply(e),
+      onError: (Object _) => _apply(const ErrorEvent('connection_lost')),
     );
+  }
+
+  void _apply(AnalysisEvent e) {
+    setState(() => _state = _state.apply(e));
+    _report();
+  }
+
+  /// One report per screen: a finished result is the success checkpoint,
+  /// an error before it is a negative signal for the review prompt.
+  void _report() {
+    if (_reported) return;
+    final error = _state.error;
+    if (error != null) {
+      _reported = true;
+      widget.review.analysisFailed(error.code);
+    } else if (_state.done) {
+      _reported = true;
+      widget.review.analysisDone();
+    }
   }
 
   void _retry() {

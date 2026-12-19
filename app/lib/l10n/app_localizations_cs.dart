@@ -493,4 +493,13 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get kindPrediction => 'Předpověď';
+
+  @override
+  String get settingsTitle => 'Nastavení';
+
+  @override
+  String get settingsRateApp => 'Ohodnotit appku';
+
+  @override
+  String get settingsRateAppHint => 'Otevře stránku Pravdoměru v obchodě.';
 }

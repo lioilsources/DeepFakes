@@ -42,6 +42,11 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   url_launcher: ^6.3.3
+  package_info_plus: ^10.2.2
+  ol1n_liveops:
+    git:
+      url: https://github.com/lioilsources/ol1n_liveops.git
+      ref: v0.1.0
 
 dev_dependencies:
   flutter_test:
