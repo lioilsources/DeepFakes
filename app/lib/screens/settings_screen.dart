@@ -16,13 +16,14 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         children: [
           // Always the store page, never the native dialog (ol1n_liveops).
-          ListTile(
-            key: const Key('rate-app'),
-            leading: const Icon(Icons.star_outline),
-            title: Text(l.settingsRateApp),
-            subtitle: Text(l.settingsRateAppHint),
-            onTap: review.openStorePage,
-          ),
+          if (review.canOpenStorePage)
+            ListTile(
+              key: const Key('rate-app'),
+              leading: const Icon(Icons.star_outline),
+              title: Text(l.settingsRateApp),
+              subtitle: Text(l.settingsRateAppHint),
+              onTap: review.openStorePage,
+            ),
         ],
       ),
     );
