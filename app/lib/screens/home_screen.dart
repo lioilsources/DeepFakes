@@ -7,6 +7,7 @@ import '../api/client.dart';
 import '../api/input.dart';
 import '../api/share_source.dart';
 import '../l10n/app_localizations.dart';
+import '../review/review.dart';
 import '../widgets/error_messages.dart';
 import 'result_screen.dart';
 import 'settings_screen.dart';
@@ -129,14 +130,16 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: Text(l.appTitle),
         actions: [
-          IconButton(
-            key: const Key('settings'),
-            tooltip: l.settingsTitle,
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+          // Settings hold only "Rate the app" for now.
+          if (const ReviewHooks().canOpenStorePage)
+            IconButton(
+              key: const Key('settings'),
+              tooltip: l.settingsTitle,
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+              ),
             ),
-          ),
         ],
       ),
       body: SafeArea(

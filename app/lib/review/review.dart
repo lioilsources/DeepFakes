@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:ol1n_liveops/ol1n_liveops.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -57,6 +58,11 @@ class ReviewHooks {
 
   void analysisFailed(String code) =>
       Ol1nLiveOps.review.negativeSignal('analysis_$code');
+
+  /// iOS needs the App Store id for the store page; without it the
+  /// "Rate the app" row stays hidden instead of opening nothing.
+  bool get canOpenStorePage =>
+      defaultTargetPlatform != TargetPlatform.iOS || kAppStoreId.isNotEmpty;
 
   Future<void> openStorePage() => Ol1nLiveOps.review.openStorePage();
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pravdomer/api/models.dart';
@@ -68,5 +69,14 @@ void main() {
     expect(find.text('Ohodnotit appku'), findsOneWidget);
     await tester.tap(find.byKey(const Key('rate-app')));
     expect(review.calls, ['store']);
+  });
+
+  testWidgets('without an App Store id the row is hidden on iOS', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await tester.pumpWidget(wrap(SettingsScreen(review: FakeReview())));
+    expect(find.byKey(const Key('rate-app')), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
   });
 }
