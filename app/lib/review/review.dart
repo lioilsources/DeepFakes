@@ -8,7 +8,10 @@ const kLiveOpsApp = 'pravdomer';
 
 /// Numeric App Store id (`apple_id` in `apps.yaml`), for the store page on
 /// iOS. Override with `--dart-define=APP_STORE_ID=…`.
-const kAppStoreId = String.fromEnvironment('APP_STORE_ID');
+const kAppStoreId = String.fromEnvironment(
+  'APP_STORE_ID',
+  defaultValue: '6835690010',
+);
 
 /// The success checkpoint: an analysis finished with a result.
 const kAnalysisDone = 'analysis_done';

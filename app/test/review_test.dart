@@ -71,12 +71,12 @@ void main() {
     expect(review.calls, ['store']);
   });
 
-  testWidgets('without an App Store id the row is hidden on iOS', (
+  testWidgets('the App Store id is set, so the row shows on iOS', (
     tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     await tester.pumpWidget(wrap(SettingsScreen(review: FakeReview())));
-    expect(find.byKey(const Key('rate-app')), findsNothing);
+    expect(find.byKey(const Key('rate-app')), findsOneWidget);
     debugDefaultTargetPlatformOverride = null;
   });
 }

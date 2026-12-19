@@ -38,7 +38,7 @@ Release build mluví jen s `https://pravdomer.ol1n.com`, HTTP povoluje jen debug
 
 Balíček `ol1n_liveops` (jen hodnocení, `app/lib/review/review.dart`). Checkpoint je dokončená analýza (`analysis_done`), chyba analýzy je negativní signál. Kdy se ukáže nativní dialog, rozhoduje balíček. V Nastavení je řádek „Ohodnotit appku“, který otevře stránku v obchodě.
 
-Číselné App Store id (`apple_id` v `apps.yaml` ve StoreMetrics) zatím chybí. Dokud není v `kAppStoreId` jako výchozí hodnota, je řádek (a s ním ikona Nastavení) na iOS skrytý; na Androidu funguje. Doplní se při vydání do obchodu.
+Číselné App Store id je výchozí hodnota `kAppStoreId`; přepsat jde přes `--dart-define=APP_STORE_ID=…`. S prázdným id se řádek (a s ním ikona Nastavení) na iOS skryje. Stránka v App Storu se otevře až po vydání appky do obchodu.
 
 ## Privacy / support
 
