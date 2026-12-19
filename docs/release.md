@@ -34,6 +34,12 @@ Postup a pasti: `Distribution/SKILL.md`. Pro Pravdoměr:
 
 Release build mluví jen s `https://pravdomer.ol1n.com`, HTTP povoluje jen debug/profile build. Dokud API není nasazené (`api/docker-compose.yml` na NAS + Cloudflare Tunnel, nasazuje Olin), testuj debug/profile build s `--dart-define=API_BASE=…`. Bez běžícího LLM API vrátí `llm_unavailable` a appka to ukáže.
 
+## Žádost o hodnocení
+
+Balíček `ol1n_liveops` (jen hodnocení, `app/lib/review/review.dart`). Checkpoint je dokončená analýza (`analysis_done`), chyba analýzy je negativní signál. Kdy se ukáže nativní dialog, rozhoduje balíček. V Nastavení je řádek „Ohodnotit appku“, který otevře stránku v obchodě.
+
+Číselné App Store id (`apple_id` v `apps.yaml` ve StoreMetrics) zatím chybí. Dokud není v `kAppStoreId` jako výchozí hodnota, řádek na iOS nic neotevře; na Androidu funguje.
+
 ## Privacy / support
 
 GitHub Pages z `main /docs`: `index.html`, `privacy.html`, `support.html`. Markdown v `docs/` Pages ignorují (`.nojekyll`).

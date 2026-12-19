@@ -319,5 +319,8 @@
   "sourceUnknown": "Unknown source",
   "kindFact": "Fact",
   "kindOpinion": "Opinion",
-  "kindPrediction": "Prediction"
+  "kindPrediction": "Prediction",
+  "settingsTitle": "Settings",
+  "settingsRateApp": "Rate the app",
+  "settingsRateAppHint": "Opens Pravdoměr's page in the store."
 }

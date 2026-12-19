@@ -9,6 +9,7 @@ import '../api/share_source.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/error_messages.dart';
 import 'result_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.client, this.shareSource});
@@ -125,7 +126,19 @@ class _HomeScreenState extends State<HomeScreen> {
       final c => errorMessage(l, c),
     };
     return Scaffold(
-      appBar: AppBar(title: Text(l.appTitle)),
+      appBar: AppBar(
+        title: Text(l.appTitle),
+        actions: [
+          IconButton(
+            key: const Key('settings'),
+            tooltip: l.settingsTitle,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),

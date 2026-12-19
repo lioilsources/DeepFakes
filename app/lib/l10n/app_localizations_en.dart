@@ -494,4 +494,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kindPrediction => 'Prediction';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsRateApp => 'Rate the app';
+
+  @override
+  String get settingsRateAppHint => 'Opens Pravdoměr\'s page in the store.';
 }
