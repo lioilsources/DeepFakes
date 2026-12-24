@@ -32,13 +32,20 @@ Postup a pasti: `Distribution/SKILL.md`. Pro Pravdoměr:
 
 ## Server pro release buildy
 
-Release build mluví jen s `https://pravdomer.ol1n.com`, HTTP povoluje jen debug/profile build. Dokud API není nasazené (`api/docker-compose.yml` na NAS + Cloudflare Tunnel, nasazuje Olin), testuj debug/profile build s `--dart-define=API_BASE=…`. Bez běžícího LLM API vrátí `llm_unavailable` a appka to ukáže.
+Release build mluví jen s `https://pravdomer.ol1n.com`, HTTP povoluje jen debug/profile build. Bez nasazeného API testuj debug/profile build s `--dart-define=API_BASE=…`. Bez běžícího LLM API vrátí `llm_unavailable` a appka to ukáže.
 
 ## Žádost o hodnocení
 
 Balíček `ol1n_liveops` (jen hodnocení, `app/lib/review/review.dart`). Checkpoint je dokončená analýza (`analysis_done`), chyba analýzy je negativní signál. Kdy se ukáže nativní dialog, rozhoduje balíček. V Nastavení je řádek „Ohodnotit appku“, který otevře stránku v obchodě.
 
 Číselné App Store id je výchozí hodnota `kAppStoreId`; přepsat jde přes `--dart-define=APP_STORE_ID=…`. S prázdným id se řádek (a s ním ikona Nastavení) na iOS skryje. Stránka v App Storu se otevře až po vydání appky do obchodu.
+
+## Nasazení API na NAS
+
+- `~/deploy/DeepFakes` na NAS je klon repa, stack se spouští z `api/`: `docker compose up -d --build`. Hodnoty jsou v `api/.env` (vzor `.env.example`), ten se nikdy necommituje.
+- Stack má vlastní tunel (`pravdomer-cloudflared`, `TUNNEL_TOKEN`). Veřejný hostname `pravdomer.ol1n.com` → `http://pravdomer-api:8096` se nastavuje u tunelu v Cloudflare Zero Trust.
+- Výchozí adresní pooly Dockeru jsou na NAS vyčerpané, proto má stack vlastní malou síť (`PRAVDOMER_SUBNET`).
+- Kontrola: `curl https://pravdomer.ol1n.com/healthz` vrátí `ok`.
 
 ## Privacy / support
 
