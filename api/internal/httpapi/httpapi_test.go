@@ -72,11 +72,21 @@ func setup(t *testing.T, an service.Analyzer) env {
 
 func setupWith(t *testing.T, an service.Analyzer, cc service.ClaimChecker) env {
 	t.Helper()
+	return setupStore(t, an, cc, nil)
+}
+
+// setupStore runs the service on wrap(memory store) when wrap is set.
+func setupStore(t *testing.T, an service.Analyzer, cc service.ClaimChecker, wrap func(*store.Memory) store.Store) env {
+	t.Helper()
 	now := time.Date(2026, 11, 12, 10, 0, 0, 0, time.UTC)
 	var mu sync.Mutex
 	n := 0
 	st := store.NewMemory()
-	svc := &service.Service{Store: st, Fetcher: fakeFetcher{page}, Analyzer: an, Claims: cc,
+	var svcStore store.Store = st
+	if wrap != nil {
+		svcStore = wrap(st)
+	}
+	svc := &service.Service{Store: svcStore, Fetcher: fakeFetcher{page}, Analyzer: an, Claims: cc,
 		Now:      func() time.Time { return now },
 		NewID:    func() string { mu.Lock(); defer mu.Unlock(); n++; return fmt.Sprintf("A%03d", n) },
 		CacheTTL: time.Hour, Log: slog.New(slog.NewTextHandler(io.Discard, nil))}
@@ -306,6 +316,42 @@ func TestClaimsFailureDoesNotFailAnalysis(t *testing.T) {
 	_, m := post(t, e, `{"url":"https://news.example/d"}`, "d")
 	ev := readEvents(t, e, m["id"].(string))
 	if !strings.HasSuffix(names(ev), "claims_summary,done") || !strings.Contains(ev[len(ev)-2].data, `"error":"llm_unavailable"`) {
+		t.Fatalf("%v", ev)
+	}
+}
+
+// cancelAwareStore fails the claims summary the way Postgres does when the
+// analysis context is cancelled under it; entered is closed once it waits.
+type cancelAwareStore struct {
+	*store.Memory
+	entered chan struct{}
+}
+
+func (s cancelAwareStore) SaveClaimsSummary(ctx context.Context, id string, sum claims.Summary) error {
+	close(s.entered)
+	<-ctx.Done()
+	return fmt.Errorf("save claims summary: %w", ctx.Err())
+}
+
+// failAfter fails only once the claims summary write is in flight.
+type failAfter struct {
+	wait <-chan struct{}
+	err  error
+}
+
+func (a failAfter) Run(context.Context, temperature.Input, func(temperature.Paragraph)) (temperature.Summary, error) {
+	<-a.wait
+	return temperature.Summary{}, a.err
+}
+
+func TestLLMUnavailableIsNotMaskedByCancelledSave(t *testing.T) {
+	entered := make(chan struct{})
+	unavailable := fmt.Errorf("%w: %w", temperature.ErrAllFailed, llm.ErrUnavailable)
+	e := setupStore(t, failAfter{entered, unavailable}, fakeClaims{fail: fmt.Errorf("extract: %w", llm.ErrUnavailable)},
+		func(m *store.Memory) store.Store { return cancelAwareStore{m, entered} })
+	_, m := post(t, e, `{"url":"https://news.example/e"}`, "d")
+	ev := readEvents(t, e, m["id"].(string))
+	if !strings.HasSuffix(names(ev), "error") || !strings.Contains(ev[len(ev)-1].data, "llm_unavailable") {
 		t.Fatalf("%v", ev)
 	}
 }
