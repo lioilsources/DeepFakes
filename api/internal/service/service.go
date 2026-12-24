@@ -290,11 +290,16 @@ func (s *Service) run(ctx context.Context, j job) error {
 		cancel()
 	}
 	wg.Wait()
-	if saveErr != nil {
+	// A failed analyzer cancels ctx, and a store write in flight then fails
+	// with context.Canceled; report the cause, not that echo.
+	if saveErr != nil && !errors.Is(saveErr, context.Canceled) {
 		return saveErr
 	}
 	if err != nil {
 		return err
+	}
+	if saveErr != nil {
+		return saveErr
 	}
 	if err := s.Store.SaveSummary(ctx, j.id, sum); err != nil {
 		return err
