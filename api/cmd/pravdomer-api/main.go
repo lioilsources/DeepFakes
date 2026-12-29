@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -25,6 +26,7 @@ import (
 	"github.com/lioilsources/DeepFakes/api/internal/llm"
 	"github.com/lioilsources/DeepFakes/api/internal/search"
 	"github.com/lioilsources/DeepFakes/api/internal/service"
+	"github.com/lioilsources/DeepFakes/api/internal/spark"
 	"github.com/lioilsources/DeepFakes/api/internal/store"
 	"github.com/lioilsources/DeepFakes/api/internal/temperature"
 )
@@ -124,6 +126,12 @@ func run(log *slog.Logger) error {
 	}
 	if checker != nil {
 		svc.Claims = checker
+	}
+	if u := os.Getenv("SPARK_BROKER_URL"); u != "" {
+		svc.Model = &spark.Lease{URL: u, Token: os.Getenv("SPARK_BROKER_TOKEN"), Project: "deepfake",
+			Title: "Pravdoměr API (analýzy)", Services: strings.Split(env("SPARK_SERVICES", "qwen36"), ","),
+			Priority: envInt("SPARK_PRIORITY", 99), IdleMin: envInt("SPARK_IDLE_MIN", 15), Poll: 5 * time.Second,
+			HTTP: &http.Client{Timeout: 30 * time.Second}, Now: time.Now, Log: log}
 	}
 	svc.Start(ctx, envInt("WORKERS", 4), envInt("QUEUE_SIZE", 200))
 	go svc.PurgeLoop(ctx, time.Hour)

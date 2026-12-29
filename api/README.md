@@ -35,6 +35,8 @@ Bez `DATABASE_URL` běží s pamětí (data se ztratí restartem). LLM na SPARKu
 | `LISTEN_ADDR` | `:8096` | |
 | `DATABASE_URL` | – | `postgres://…`; migrace se aplikují při startu |
 | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | `deepfake-llm` | alias v LiteLLM, cíl modelu je konfigurace |
+| `SPARK_BROKER_URL`, `SPARK_BROKER_TOKEN` | prázdné = vypnuto | před analýzou si API řekne spark-brokeru o LLM (lease do nečinnosti, projekt `deepfake`) |
+| `SPARK_SERVICES`, `SPARK_PRIORITY`, `SPARK_IDLE_MIN` | `qwen36`, `99`, `15` | služby, priorita (Olin 29. 12. 2026: „max prioritou a nečeká“), po kolika minutách bez analýz broker SPARK uvolní |
 | `LLM_CONCURRENCY`, `LLM_BLOCK_CHARS` | 6, 1200 | paralelní dotazy na článek, velikost bloku |
 | `WORKERS`, `QUEUE_SIZE` | 4, 200 | souběžné analýzy, fronta |
 | `CACHE_TTL` | `168h` | potom se smaže text a citace, zůstanou metriky |
