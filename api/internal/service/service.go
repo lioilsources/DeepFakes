@@ -48,6 +48,11 @@ type ClaimChecker interface {
 	Run(ctx context.Context, in claims.Input, onClaim func(claims.Claim), onVerdict func(claims.Verdict)) (claims.Summary, error)
 }
 
+// ModelGate makes sure the LLM is up before an analysis needs it.
+type ModelGate interface {
+	Ensure(ctx context.Context) error
+}
+
 // SubmitRequest is either a URL or pasted text.
 type SubmitRequest struct {
 	URL   string `json:"url"`
@@ -61,6 +66,7 @@ type Service struct {
 	Fetcher    Fetcher
 	Analyzer   Analyzer
 	Claims     ClaimChecker // nil disables claim checking
+	Model      ModelGate    // nil: the LLM is assumed to be up
 	Now        func() time.Time
 	NewID      func() string
 	CacheTTL   time.Duration
@@ -258,6 +264,11 @@ func (s *Service) run(ctx context.Context, j job) error {
 		return err
 	}
 	s.emit(j.id, "document", sd)
+	if s.Model != nil {
+		if err := s.Model.Ensure(ctx); err != nil {
+			return err
+		}
+	}
 	s.emit(j.id, "status", map[string]string{"status": "analyzing"})
 
 	ctx, cancel := context.WithCancel(ctx)

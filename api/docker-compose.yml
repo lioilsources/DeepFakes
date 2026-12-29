@@ -37,6 +37,10 @@ services:
       BRAVE_STATE_FILE: /state/brave_budget.json
       GOOGLE_FACTCHECK_API_KEY: ${GOOGLE_FACTCHECK_API_KEY:-}
       LISTEN_ADDR: ":8096"
+      # Ask spark-broker for the LLM before each analysis (empty = off).
+      SPARK_BROKER_URL: ${SPARK_BROKER_URL:-}
+      SPARK_BROKER_TOKEN: ${SPARK_BROKER_TOKEN:-}
+      SPARK_PRIORITY: ${SPARK_PRIORITY:-99}
     volumes:
       - pravdomer-state:/state
     mem_limit: 256m
